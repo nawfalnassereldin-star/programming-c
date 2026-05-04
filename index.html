@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>C Mastery – Learn C Programming from Scratch</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* --- CSS Variables & Theme Setup --- */
+        :root {
+            /* Light Theme Variables */
+            --bg-color: #f4f7f9;
+            --text-color: #1a1a2e;
+            --nav-bg: rgba(255, 255, 255, 0.95);
+            --card-bg: #ffffff;
+            --primary-color: #0f3460;
+            --accent-color: #0056b3;
+            --neon-glow: rgba(0, 86, 179, 0.3);
+            --border-color: #e1e4e8;
+            --code-bg: #2d2d2d;
+            --code-text: #f8f8f2;
+        }
+
+        /* Dark Theme Variables (Activated via class) */
+        body.dark-mode {
+            --bg-color: #0f111a;
+            --text-color: #e4e6eb;
+            --nav-bg: rgba(15, 17, 26, 0.95);
+            --card-bg: #161b22;
+            --primary-color: #0f3460;
+            --accent-color: #00d2ff;
+            --neon-glow: rgba(0, 210, 255, 0.5);
+            --border-color: #30363d;
+            --code-bg: #0d1117;
+            --code-text: #00d2ff;
+        }
+
+        /* --- Global Resets & Typography --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            scroll-behavior: smooth; /* Smooth scrolling native fallback */
+        }
+
+        h1, h2, h3 { font-weight: 800; margin-bottom: 1rem; }
+        p { margin-bottom: 1rem; color: inherit; opacity: 0.9; }
+        a { text-decoration: none; color: var(--accent-color); transition: color 0.3s; }
+        a:hover { text-shadow: 0 0 8px var(--neon-glow); }
+
+        /* --- Navigation & Progress Bar --- */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            background: var(--nav-bg);
+            backdrop-filter: blur(10px);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--accent-color); }
+        .logo i { margin-right: 8px; }
+
+        .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+        .nav-links li a { font-weight: 600; color: var(--text-color); padding: 0.5rem; border-radius: 4px; }
+        .nav-links li a.active { color: var(--accent-color); background: var(--card-bg); box-shadow: 0 0 10px var(--neon-glow); }
+
+        .nav-controls { display: flex; gap: 1rem; align-items: center; }
+        .btn-icon { background: none; border: none; font-size: 1.2rem; color: var(--text-color); cursor: pointer; transition: transform 0.3s; }
+        .btn-icon:hover { transform: scale(1.1); color: var(--accent-color); }
+
+        #progress-container {
+            position: fixed;
+            top: 60px; /* Just below nav */
+            left: 0; width: 100%; height: 4px;
+            background: transparent;
+            z-index: 999;
+        }
+        #progress-bar { height: 100%; background: var(--accent-color); width: 0%; box-shadow: 0 0 10px var(--accent-color); transition: width 0.2s; }
+
+        /* --- Layout & Sections --- */
+        section { padding: 80px 5% 60px; min-height: 100vh; display: flex; flex-direction: column; justify-content: center; }
+        .container { max-width: 1200px; margin: 0 auto; width: 100%; }
+        
+        .section-title { text-align: center; font-size: 2.5rem; margin-bottom: 3rem; position: relative; }
+        .section-title::after { content: ''; width: 60px; height: 4px; background: var(--accent-color); display: block; margin: 10px auto; border-radius: 2px; box-shadow: 0 0 8px var(--neon-glow); }
+
+        /* --- Hero Section --- */
+        #home { text-align: center; align-items: center; background: linear-gradient(135deg, var(--primary-color) 0%, transparent 100%); }
+        .hero-title { font-size: 4rem; margin-bottom: 1rem; background: -webkit-linear-gradient(45deg, var(--text-color), var(--accent-color)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-subtitle { font-size: 1.2rem; max-width: 600px; margin: 0 auto 2rem; }
+        .btn-primary { background: var(--accent-color); color: #fff; padding: 12px 30px; border-radius: 30px; font-weight: 600; border: none; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 15px var(--neon-glow); display: inline-block;}
+        .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 6px 20px var(--neon-glow); color:#fff; }
+
+        /* --- Cards & Accordions (Lessons) --- */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .card { background: var(--card-bg); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color); box-shadow: 0 10px 30px rgba(0,0,0,0.05); transition: transform 0.3s, box-shadow 0.3s; }
+        .card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px var(--neon-glow); border-color: var(--accent-color); }
+        .card i { font-size: 2rem; color: var(--accent-color); margin-bottom: 1rem; }
+
+        .accordion { background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 1rem; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+        .accordion-header { padding: 1rem 1.5rem; background: var(--card-bg); cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-weight: 600; transition: background 0.3s; }
+        .accordion-header:hover { color: var(--accent-color); }
+        .accordion-content { padding: 0 1.5rem; max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out, padding 0.3s ease; }
+        .accordion.active .accordion-content { padding: 1.5rem; max-height: 1000px; border-top: 1px solid var(--border-color); }
+        .accordion.active .accordion-header { color: var(--accent-color); }
+
+        /* --- Quiz Section --- */
+        #quiz-container { background: var(--card-bg); padding: 2rem; border-radius: 12px; border: 1px solid var(--border-color); max-width: 600px; margin: 0 auto; text-align: center; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; margin: 2rem 0; }
+        .quiz-btn { background: var(--bg-color); border: 1px solid var(--border-color); color: var(--text-color); padding: 12px; border-radius: 6px; cursor: pointer; transition: all 0.2s; font-weight: 600; }
+        .quiz-btn:hover { background: var(--accent-color); color: #fff; border-color: var(--accent-color); }
+        .quiz-btn.correct { background: #28a745; color: #fff; border-color: #28a745; }
+        .quiz-btn.wrong { background: #dc3545; color: #fff; border-color: #dc3545; }
+        #quiz-result { font-weight: bold; margin-top: 1rem; font-size: 1.2rem; }
+
+        /* --- Code Playground --- */
+        .playground-wrapper { display: flex; flex-direction: column; gap: 1rem; background: var(--card-bg); padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border-color); }
+        .editor-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; }
+        textarea.code-editor { width: 100%; height: 200px; background: var(--code-bg); color: #f8f8f2; font-family: 'Fira Code', monospace; padding: 1rem; border: none; border-radius: 6px; resize: vertical; outline: none; }
+        .output-console { background: #000; color: var(--code-text); font-family: 'Fira Code', monospace; padding: 1rem; border-radius: 6px; min-height: 100px; white-space: pre-wrap; box-shadow: inset 0 0 10px rgba(255,255,255,0.05); }
+
+        /* --- Contact Form --- */
+        form { display: flex; flex-direction: column; gap: 1rem; max-width: 500px; margin: 0 auto; }
+        input, textarea { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 6px; background: var(--bg-color); color: var(--text-color); font-family: inherit; }
+        input:focus, textarea:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 8px var(--neon-glow); }
+
+        /* --- Footer --- */
+        footer { text-align: center; padding: 2rem; background: var(--card-bg); border-top: 1px solid var(--border-color); margin-top: auto; }
+
+        /* --- Responsive Design --- */
+        @media (max-width: 768px) {
+            .nav-links { display: none; /* In a full build, add a hamburger menu here */ }
+            .hero-title { font-size: 2.5rem; }
+            section { padding: 100px 5% 40px; }
+        }
+
+        /* Utility for animation */
+        .fade-in { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease-out, transform 0.6s ease-out; }
+        .fade-in.visible { opacity: 1; transform: translateY(0); }
+    </style>
+</head>
+<body class="dark-mode"> <nav>
+        <div class="logo"><i class="fa-solid fa-terminal"></i> C Mastery</div>
+        <ul class="nav-links">
+            <li><a href="#home" class="nav-item active">Home</a></li>
+            <li><a href="#about" class="nav-item">About</a></li>
+            <li><a href="#lessons" class="nav-item">Lessons</a></li>
+            <li><a href="#quiz" class="nav-item">Quiz</a></li>
+            <li><a href="#playground" class="nav-item">Playground</a></li>
+        </ul>
+        <div class="nav-controls">
+            <button class="btn-icon" id="download-notes" title="Download Cheat Sheet" onclick="alert('Downloading C Programming Cheat Sheet (Mock)...')">
+                <i class="fa-solid fa-file-arrow-down"></i>
+            </button>
+            <button class="btn-icon" id="theme-toggle" title="Toggle Theme">
+                <i class="fa-solid fa-sun"></i>
+            </button>
+        </div>
+    </nav>
+    <div id="progress-container"><div id="progress-bar"></div></div>
+
+    <section id="home">
+        <div class="container fade-in">
+            <h1 class="hero-title">Master C Programming</h1>
+            <p class="hero-subtitle">From writing your first 'Hello World' to advanced memory management. Build a solid foundation in computer science.</p>
+            <a href="#lessons" class="btn-primary">Start Learning Now <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="container fade-in">
+            <h2 class="section-title">Why Learn C?</h2>
+            <div class="grid">
+                <div class="card">
+                    <i class="fa-solid fa-microchip"></i>
+                    <h3>Close to Hardware</h3>
+                    <p>C gives you direct control over memory and hardware, making it essential for operating systems and embedded devices.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-bolt"></i>
+                    <h3>Lightning Fast</h3>
+                    <p>Compiled C code is highly optimized and incredibly fast, which is why it powers gaming engines and high-frequency trading.</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <h3>Foundation of CS</h3>
+                    <p>Learning C makes learning other languages like C++, Java, and Python much easier because you understand what happens under the hood.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="lessons">
+        <div class="container fade-in">
+            <h2 class="section-title">Course Curriculum</h2>
+            
+            <div class="card" style="margin-bottom: 2rem;">
+                <h3><i class="fa-solid fa-seedling"></i> Beginner Module</h3>
+                <div class="accordion">
+                    <div class="accordion-header">1. What is C & Hello World <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="accordion-content">
+                        <p>C is a general-purpose programming language created by Dennis Ritchie. Every C program starts with the <code>main()</code> function.</p>
+                        <pre style="background: var(--code-bg); padding: 10px; border-radius: 5px; color: var(--code-text);">
+#include &lt;stdio.h&gt;
+
+int main() {
+    printf("Hello, World!\n");
+    return 0;
+}</pre>
+                    </div>
+                </div>
+                <div class="accordion">
+                    <div class="accordion-header">2. Variables, Data Types & Operators <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="accordion-content">
+                        <p>C requires you to declare the type of a variable before using it. Common types: <code>int</code>, <code>float</code>, <code>char</code>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 2rem;">
+                <h3><i class="fa-solid fa-code-branch"></i> Intermediate Module</h3>
+                <div class="accordion">
+                    <div class="accordion-header">3. Control Flow & Loops <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="accordion-content">
+                        <p>Use <code>if-else</code> for logic, and <code>for</code>, <code>while</code>, or <code>do-while</code> loops to repeat code blocks.</p>
+                    </div>
+                </div>
+                <div class="accordion">
+                    <div class="accordion-header">4. Arrays & Basic Pointers <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="accordion-content">
+                        <p>An array stores multiple items of the same type. A pointer is a variable that stores the memory address of another variable.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3><i class="fa-solid fa-brain"></i> Advanced Module</h3>
+                <div class="accordion">
+                    <div class="accordion-header">5. Dynamic Memory Management <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="accordion-content">
+                        <p>Use <code>malloc()</code>, <code>calloc()</code>, and <code>free()</code> to manage heap memory dynamically at runtime.</p>
+                    </div>
+                </div>
+                <div class="accordion">
+                    <div class="accordion-header">6. Structures & File Handling <i class="fa-solid fa-chevron-down"></i></div>
+                    <div class="accordion-content">
+                        <p>Group different data types together using <code>struct</code>. Read and write to external files using <code>fopen()</code> and <code>fprintf()</code>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="quiz">
+        <div class="container fade-in">
+            <h2 class="section-title">Knowledge Check</h2>
+            <div id="quiz-container">
+                <h3 id="question-text">Loading question...</h3>
+                <div class="quiz-options" id="quiz-options">
+                    </div>
+                <p id="quiz-progress">Question 1 of 3</p>
+                <p id="quiz-result"></p>
+                <button class="btn-primary" id="next-btn" style="display: none; margin-top: 1rem;">Next Question</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="playground">
+        <div class="container fade-in">
+            <h2 class="section-title">Code Playground</h2>
+            <p style="text-align: center; margin-bottom: 2rem;">Write your C code below and hit run to simulate compilation and execution.</p>
+            
+            <div class="playground-wrapper">
+                <div class="editor-header">
+                    <span><i class="fa-solid fa-file-code"></i> main.c</span>
+                    <button class="btn-primary" onclick="runCode()" style="padding: 8px 20px; font-size: 0.9rem;"><i class="fa-solid fa-play"></i> Run Code</button>
+                </div>
+                <textarea id="code-input" class="code-editor">
+#include <stdio.h>
+
+int main() {
+    printf("Welcome to C Mastery!\n");
+    return 0;
+}</textarea>
+                <div class="editor-header" style="margin-top: 1rem; border-top: none;">
+                    <span><i class="fa-solid fa-terminal"></i> Console Output</span>
+                </div>
+                <div id="code-output" class="output-console">// Output will appear here...</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="container fade-in">
+            <h2 class="section-title">Have Questions?</h2>
+            <form onsubmit="event.preventDefault(); alert('Message sent successfully!'); this.reset();">
+                <input type="text" placeholder="Your Name" required>
+                <input type="email" placeholder="Your Email" required>
+                <textarea rows="5" placeholder="Your Message or Question..." required></textarea>
+                <button type="submit" class="btn-primary">Send Message</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2026 C Mastery. Built for educational purposes.</p>
+    </footer>
+
+    <script>
+        // --- 1. Dark Mode Toggle ---
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const body = document.body;
+        const icon = themeToggleBtn.querySelector('i');
+
+        themeToggleBtn.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            if(body.classList.contains('dark-mode')) {
+                icon.classList.replace('fa-moon', 'fa-sun');
+            } else {
+                icon.classList.replace('fa-sun', 'fa-moon');
+            }
+        });
+
+        // --- 2. Scroll Progress Tracker ---
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progress-bar').style.width = scrolled + "%";
+        });
+
+        // --- 3. Highlight Active Section in Navbar ---
+        const sections = document.querySelectorAll('section');
+        const navItems = document.querySelectorAll('.nav-item');
+
+        const observerOptions = { root: null, rootMargin: '-20% 0px -70% 0px', threshold: 0 };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    navItems.forEach(link => {
+                        link.classList.remove('active');
+                        if (link.getAttribute('href').substring(1) === entry.target.id) {
+                            link.classList.add('active');
+                        }
+                    });
+                }
+            });
+        }, observerOptions);
+        sections.forEach(sec => observer.observe(sec));
+
+        // --- 4. Smooth Animations on Scroll ---
+        const fadeElements = document.querySelectorAll('.fade-in');
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if(entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+        fadeElements.forEach(el => fadeObserver.observe(el));
+
+        // --- 5. Collapsible Lesson Sections (Accordion) ---
+        const accordions = document.querySelectorAll('.accordion-header');
+        accordions.forEach(acc => {
+            acc.addEventListener('click', function() {
+                const parent = this.parentElement;
+                // Close others
+                document.querySelectorAll('.accordion').forEach(a => {
+                    if(a !== parent) a.classList.remove('active');
+                });
+                // Toggle current
+                parent.classList.toggle('active');
+            });
+        });
+
+        // --- 6. Interactive Quiz Logic ---
+        const quizData = [
+            { question: "What is the correct syntax to output 'Hello World' in C?", options: ["print('Hello World');", "Console.WriteLine('Hello World');", "printf('Hello World');", "cout << 'Hello World';"], answer: 2 },
+            { question: "Which symbol is used to get the memory address of a variable?", options: ["*", "&", "%", "#"], answer: 1 },
+            { question: "Which function is used to allocate memory dynamically?", options: ["malloc()", "alloc()", "memalloc()", "create()"], answer: 0 }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        const questionEl = document.getElementById('question-text');
+        const optionsEl = document.getElementById('quiz-options');
+        const resultEl = document.getElementById('quiz-result');
+        const nextBtn = document.getElementById('next-btn');
+        const progressEl = document.getElementById('quiz-progress');
+
+        function loadQuiz() {
+            resultEl.textContent = '';
+            nextBtn.style.display = 'none';
+            const currentQuizData = quizData[currentQuestion];
+            questionEl.textContent = currentQuizData.question;
+            progressEl.textContent = `Question ${currentQuestion + 1} of ${quizData.length}`;
+            
+            optionsEl.innerHTML = '';
+            currentQuizData.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.classList.add('quiz-btn');
+                button.textContent = option;
+                button.onclick = () => selectAnswer(index, button);
+                optionsEl.appendChild(button);
+            });
+        }
+
+        function selectAnswer(selectedIndex, buttonEl) {
+            const correctIndex = quizData[currentQuestion].answer;
+            const buttons = optionsEl.querySelectorAll('button');
+            buttons.forEach(btn => btn.disabled = true); // Disable all after guess
+
+            if(selectedIndex === correctIndex) {
+                buttonEl.classList.add('correct');
+                resultEl.textContent = 'Correct! 🎉';
+                resultEl.style.color = '#28a745';
+                score++;
+            } else {
+                buttonEl.classList.add('wrong');
+                buttons[correctIndex].classList.add('correct'); // Show correct answer
+                resultEl.textContent = 'Incorrect. Review the lessons!';
+                resultEl.style.color = '#dc3545';
+            }
+
+            nextBtn.style.display = 'inline-block';
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestion++;
+            if(currentQuestion < quizData.length) {
+                loadQuiz();
+            } else {
+                questionEl.textContent = 'Quiz Completed!';
+                optionsEl.innerHTML = '';
+                progressEl.textContent = '';
+                resultEl.textContent = `You scored ${score} out of ${quizData.length}!`;
+                resultEl.style.color = 'var(--text-color)';
+                nextBtn.style.display = 'none';
+                
+                // Reset button to try again
+                const retryBtn = document.createElement('button');
+                retryBtn.textContent = "Retake Quiz";
+                retryBtn.classList.add('btn-primary');
+                retryBtn.onclick = () => { currentQuestion = 0; score = 0; loadQuiz(); };
+                optionsEl.appendChild(retryBtn);
+            }
+        });
+
+        // Initialize quiz
+        loadQuiz();
+
+        // --- 7. Code Playground Mock Logic ---
+        function runCode() {
+            const code = document.getElementById('code-input').value;
+            const output = document.getElementById('code-output');
+            
+            output.innerHTML = "<span style='color: #888;'>Compiling...</span>";
+            
+            setTimeout(() => {
+                if(code.trim() === '') {
+                    output.innerHTML = "<span style='color: #ff5555;'>Error: file empty. Compilation failed.</span>";
+                } else if (!code.includes('main()')) {
+                    output.innerHTML = "<span style='color: #ff5555;'>Linker Error: undefined reference to `main'</span>";
+                } else if(code.includes('printf("')) {
+                    // Very rudimentary mock output extractor
+                    let msg = code.split('printf("')[1];
+                    if(msg) {
+                        msg = msg.split('")')[0].replace('\\n', '<br>');
+                        output.innerHTML = `<span style='color: var(--accent-color);'>${msg}</span><br><br><span style='color: #50fa7b;'>Program finished with exit code 0</span>`;
+                    } else {
+                        output.innerHTML = "<span style='color: #50fa7b;'>Program compiled successfully.</span>";
+                    }
+                } else {
+                    output.innerHTML = "<span style='color: #50fa7b;'>Program compiled and executed successfully. (No output printed)</span>";
+                }
+            }, 600); // Artificial delay to simulate compilation time
+        }
+    </script>
+</body>
+</html>
